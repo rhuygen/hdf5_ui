@@ -19,11 +19,10 @@ def entry_points(name: str) -> set:
 
     If the package is not installed or can not be found, an empty set is returned.
     """
-    try:
-        x = importlib.metadata.entry_points()[name]
-        return {ep for ep in x}  # use of set here to remove duplicates
-    except KeyError:
-        return set()
+    eps = importlib.metadata.entry_points()
+    # Python 3.10 added select(), and Python 3.12 removed the dictionary interface
+    x = eps.select(group=name) if hasattr(eps, "select") else eps.get(name, [])
+    return {ep for ep in x}  # use of set here to remove duplicates
 
 
 def load_plugins(entry_point: str) -> Dict[str, Type[HDF5ItemViewer]]:
